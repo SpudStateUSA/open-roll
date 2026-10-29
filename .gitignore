@@ -1,0 +1,14 @@
+node_modules/
+.output/
+.vercel/
+.tanstack/
+.wrangler/
+.dev.vars
+.env*
+attachments/
+screenshots/
+artifacts/
+*.png
+*.jpg
+*.bak*
+.node_modules.lock
