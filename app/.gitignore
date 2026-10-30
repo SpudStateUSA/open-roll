@@ -1,0 +1,9 @@
+node_modules/
+.output/
+.vercel/
+.tanstack/
+.wrangler/
+.dev.vars
+attachments/
+screenshots/
+artifacts/
