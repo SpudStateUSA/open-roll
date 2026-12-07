@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 /**
- * Run a command with `.grok/app-env.json` merged into its environment.
+ * Run a command with `app-env.defaults.json` (and optional local overrides)
+ * merged into its environment.
  *
  * `dev`, `build` and `preview` all route through this wrapper, so the dev
  * server, the built bundle and the preview server can never disagree about
@@ -25,7 +26,12 @@ import { constants as osConstants } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-export const APP_ENV_REL_PATH = ".grok/app-env.json";
+/** Committed non-secret Vite build flags for this repo. */
+export const APP_ENV_DEFAULTS_REL_PATH = "app-env.defaults.json";
+/** Optional per-machine overrides; listed in `.gitignore`. */
+export const APP_ENV_LOCAL_REL_PATH = ".grok/app-env.json";
+/** @deprecated alias for tests that still write a local override file */
+export const APP_ENV_REL_PATH = APP_ENV_LOCAL_REL_PATH;
 
 const VITE_PREFIX = "VITE_";
 
@@ -51,13 +57,19 @@ export function parseAppEnv(text) {
   return env;
 }
 
-/** The app env recorded under `root`, or `{}` when the file is absent. */
-export function readAppEnv(root) {
+function readAppEnvFile(root, relPath) {
   try {
-    return parseAppEnv(readFileSync(join(root, APP_ENV_REL_PATH), "utf8"));
+    return parseAppEnv(readFileSync(join(root, relPath), "utf8"));
   } catch {
     return {};
   }
+}
+
+/** Defaults from `app-env.defaults.json`, overridden by `.grok/app-env.json` when present. */
+export function readAppEnv(root) {
+  const defaults = readAppEnvFile(root, APP_ENV_DEFAULTS_REL_PATH);
+  const local = readAppEnvFile(root, APP_ENV_LOCAL_REL_PATH);
+  return { ...defaults, ...local };
 }
 
 /** File values under the process environment: an explicit override wins. */

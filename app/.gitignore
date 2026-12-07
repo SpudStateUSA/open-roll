@@ -1,3 +1,4 @@
+.grok/
 node_modules/
 .output/
 .vercel/
